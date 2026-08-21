@@ -57,6 +57,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [recipient, setRecipient] = useState("");
+  const [emailBody, setEmailBody] = useState("");
   const [emailSending, setEmailSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState(null);
   const [emailError, setEmailError] = useState("");
@@ -192,7 +193,7 @@ export default function App() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ recipient }),
+        body: JSON.stringify({ recipient, body: emailBody }),
       });
       const body = await response.json().catch(() => ({}));
 
@@ -202,6 +203,7 @@ export default function App() {
 
       setEmailStatus(body);
       setRecipient("");
+      setEmailBody("");
     } catch (err) {
       setEmailError(err instanceof Error ? err.message : "Unable to send email");
     } finally {
@@ -305,6 +307,15 @@ export default function App() {
                 <span>{emailSending ? "Sending" : "Send"}</span>
               </button>
             </div>
+            <label htmlFor="email-body">Body</label>
+            <textarea
+              id="email-body"
+              required
+              rows="5"
+              value={emailBody}
+              placeholder="Write the email body..."
+              onChange={(event) => setEmailBody(event.target.value)}
+            />
           </form>
 
           {emailError ? <p className="error inline email-message">{emailError}</p> : null}
