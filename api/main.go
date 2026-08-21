@@ -27,7 +27,6 @@ type helloResponse struct {
 
 type sendEmailRequest struct {
 	Recipient string `json:"recipient"`
-	Body      string `json:"body"`
 }
 
 type sendEmailResponse struct {
@@ -85,12 +84,6 @@ func sendEmailHandler(client *http.Client) http.HandlerFunc {
 			return
 		}
 
-		emailBody := strings.TrimSpace(request.Body)
-		if emailBody == "" {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Enter an email body."})
-			return
-		}
-
 		platformURL := strings.TrimRight(os.Getenv("PLATFORM_SERVICES_URL"), "/")
 		platformKey := os.Getenv("PLATFORM_SERVICES_KEY")
 		if platformURL == "" || platformKey == "" {
@@ -111,7 +104,7 @@ func sendEmailHandler(client *http.Client) http.HandlerFunc {
 			From:     from,
 			To:       []string{recipient},
 			Subject:  "Hello",
-			TextBody: emailBody,
+			TextBody: "Hello from your namespace.",
 		}
 
 		body, err := json.Marshal(serviceRequest)
