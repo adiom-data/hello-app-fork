@@ -30,7 +30,7 @@ func TestSendEmailHandler(t *testing.T) {
 		defer server.Close()
 		t.Setenv("PLATFORM_SERVICES_URL", server.URL)
 
-		req := httptest.NewRequest(http.MethodPost, "/api/email", strings.NewReader(`{"recipient":"user@example.com"}`))
+		req := httptest.NewRequest(http.MethodPost, "/api/email", strings.NewReader(`{"recipient":"user@example.com","body":"Custom email body."}`))
 		rec := httptest.NewRecorder()
 
 		sendEmailHandler(server.Client()).ServeHTTP(rec, req)
@@ -53,8 +53,8 @@ func TestSendEmailHandler(t *testing.T) {
 		if gotRequest.Subject != "Hello" {
 			t.Fatalf("Subject = %q, want Hello", gotRequest.Subject)
 		}
-		if gotRequest.TextBody != "Hello from your namespace." {
-			t.Fatalf("TextBody = %q, want canned text", gotRequest.TextBody)
+		if gotRequest.TextBody != "Custom email body." {
+			t.Fatalf("TextBody = %q, want custom body", gotRequest.TextBody)
 		}
 
 		var response sendEmailResponse
@@ -70,13 +70,24 @@ func TestSendEmailHandler(t *testing.T) {
 		t.Setenv("PLATFORM_SERVICES_URL", "")
 		t.Setenv("PLATFORM_SERVICES_KEY", "")
 
-		req := httptest.NewRequest(http.MethodPost, "/api/email", strings.NewReader(`{"recipient":"user@example.com"}`))
+		req := httptest.NewRequest(http.MethodPost, "/api/email", strings.NewReader(`{"recipient":"user@example.com","body":"Hello"}`))
 		rec := httptest.NewRecorder()
 
 		sendEmailHandler(http.DefaultClient).ServeHTTP(rec, req)
 
 		if rec.Code != http.StatusServiceUnavailable {
 			t.Fatalf("status = %d, want %d", rec.Code, http.StatusServiceUnavailable)
+		}
+	})
+
+	t.Run("requires email body", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/api/email", strings.NewReader(`{"recipient":"user@example.com","body":"   "}`))
+		rec := httptest.NewRecorder()
+
+		sendEmailHandler(http.DefaultClient).ServeHTTP(rec, req)
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("status = %d, want %d", rec.Code, http.StatusBadRequest)
 		}
 	})
 }
