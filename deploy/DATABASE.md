@@ -1,7 +1,7 @@
 # Tenant Database
 
-The app deploy bundle requests a tenant-local PostgreSQL cluster from
-CloudNativePG:
+The production and dev database deploy bundles request a tenant-local
+PostgreSQL cluster from CloudNativePG:
 
 ```yaml
 apiVersion: postgresql.cnpg.io/v1
@@ -12,6 +12,15 @@ metadata:
 
 CloudNativePG creates the underlying StatefulSet, PVCs, Services,
 certificates, and application credentials.
+
+Preview uses a standalone PostgreSQL Deployment instead of CloudNativePG. The
+preview overlay creates:
+
+- `Deployment/hello-app-fork-db`
+- `Service/hello-app-fork-db-rw`
+
+The preview database stores data in an `emptyDir`, so it is ephemeral and is
+recreated when the pod is replaced.
 
 The API connects to:
 
