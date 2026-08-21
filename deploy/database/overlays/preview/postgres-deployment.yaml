@@ -34,15 +34,9 @@ spec:
             - name: POSTGRES_DB
               value: app
             - name: POSTGRES_USER
-              valueFrom:
-                secretKeyRef:
-                  name: hello-app-fork-db-app
-                  key: username
-            - name: POSTGRES_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: hello-app-fork-db-app
-                  key: password
+              value: app
+            - name: POSTGRES_HOST_AUTH_METHOD
+              value: trust
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
           volumeMounts:

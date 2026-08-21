@@ -18,7 +18,6 @@ preview overlay creates:
 
 - `Deployment/hello-app-fork-db`
 - `Service/hello-app-fork-db-rw`
-- `Secret/hello-app-fork-db-app`
 
 The preview database stores data in an `emptyDir`, so it is ephemeral and is
 recreated when the pod is replaced.
